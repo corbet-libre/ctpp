@@ -1,28 +1,17 @@
 # ctpp
 
-**Third-party provider admission gate for cvld.**
+Reusable external-account verification with scoped opaque registration identities.
+The first adapter validates OpenID Connect ID tokens through the maintained
+`openidconnect` library. The caller selects trusted issuers, requested information,
+registration limits and persistence; cvld is one consumer.
 
-`ctpp` will prove that a member holds an account at a large third-party identity provider, using an established OpenID Connect client library and a curated provider list with sensible defaults.
+Minimal output contains an authenticated account fact and scoped identity.
+Explicit callers can obtain complete signed claims in RAM. This crate performs
+no provider I/O and opens no database connection. It does not implement login,
+account recovery, discovery or an authorization-code flow.
 
-Status: name reserved, no implementation or qualified provider adapter yet.
-Empty production coverage is a blocking failure. See
-[the current contract](docs/CONTRACT.md).
-
-One gate invocation performs one provider check; `cfbk` owns ordering and
-fallback, with requirements supplied by `crbk`.
-
-## Boundaries
-
-What it does:
-
-- Runs the OIDC flow against curated providers and returns an opaque gate proof bound to its configured provider.
-
-What it never does:
-
-- Never accepts arbitrary providers outside the curated list.
-- Never forwards profile data or provider tokens to `cvld`.
-- Raw factor data never reaches `cvld`: it receives only an opaque proof bound to its configured provider. No raw data in output, logs, errors or fixtures.
-- No own security primitives: a thin wrapper around the established best-practice library for the factor.
+See [the contract](docs/CONTRACT.md) and [provider, credential and cost notes](docs/PROVIDERS.md).
+Remote validation and independent review are required before qualification.
 
 ## License
 

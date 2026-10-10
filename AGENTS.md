@@ -4,17 +4,20 @@ Write all code comments and documentation in English.
 
 ## Product boundary
 
-- Third-party provider gate for cvld: proof of an account at a curated list of large OIDC providers.
-- Runs the OIDC flow against curated providers and returns an opaque gate proof bound to its configured provider.
-- Never accepts arbitrary providers outside the curated list.
-- Never forwards profile data or provider tokens to `cvld`.
-- Raw factor data never reaches `cvld`: it receives only an opaque proof bound to its configured provider. No raw data in output, logs, errors or fixtures.
+- Reusable external-account expertise. The caller selects trusted providers,
+  requested information and registration rules; cvld is one consumer.
+- Maintain authenticated facts separately from rich upstream results. Raw result
+  access is explicit, RAM-only and redacted by default; cvld requests minimal facts.
+- No database connections, file caches, account registration or implicit I/O.
+- Use caller-owned atomic state for general at-most-X registration; an account
+  comparison identity does not establish one-human uniqueness.
 - No own security primitives: a thin wrapper around the established best-practice library for the factor.
 - This crate is LGPL-3.0-only WITH LGPL-3.0-linking-exception. Do not add implementation code available only under the full GPL or AGPL.
 - Tests use fixtures only; no live calls to third-party providers.
 
 ## Quality boundary
 
-- `cargo fmt --check`, `cargo clippy --all-targets` (no warnings),
-  `cargo test` — all green before every commit. No local workstation
-  builds; use GHA, Crow as fallback.
+- Owned code forbids unsafe Rust. Use current compatible upstream versions.
+- Workstations edit and format; Crow builds, tests and checks source coverage.
+  Commit candidates before remote validation; no registry publication or deployment.
+- No provider calls or spending during development, including sandbox calls.

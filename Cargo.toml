@@ -3,9 +3,9 @@ name = "ctpp"
 version = "0.0.0"
 edition = "2024"
 rust-version = "1.88"
-description = "Third-party provider gate for cvld: proof of an account at a curated list of large OIDC providers"
+description = "Verified external-account facts and private scoped registration identities"
 license = "LGPL-3.0-only WITH LGPL-3.0-linking-exception"
-repository = "https://github.com/corbet-foss/ctpp"
+repository = "https://git.corbet.ch/corbet-foss/ctpp"
 readme = "README.md"
 publish = false
 include = ["Cargo.toml", "src/**", "README.md", "LICENSE", "LICENSE.md", "LICENSES/LGPL-3.0-only.txt", "LICENSES/LGPL-3.0-linking-exception.txt", "LICENSES/GPL-3.0-only.txt"]
@@ -16,3 +16,16 @@ crate-type = ["rlib"]
 [lints.rust]
 unsafe_code = "forbid"
 missing_docs = "warn"
+
+[dependencies]
+openidconnect = { version = "4", default-features = false }
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+base64 = "0.22"
+hmac = "0.13"
+sha2 = "0.11"
+serde_json = "1"
+thiserror = "2"
+zeroize = { version = "1", features = ["alloc"] }
+
+[dev-dependencies]
+serde = { version = "1", features = ["derive"] }
