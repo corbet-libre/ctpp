@@ -181,8 +181,9 @@ fn account_identity_respects_scope_key_and_authenticated_identity_domain() {
     );
 }
 
+type Registrations = HashMap<(Identity, Vec<u8>), Vec<Vec<u8>>>;
 #[derive(Default)]
-struct State(Mutex<HashMap<(Identity, Vec<u8>), Vec<Vec<u8>>>>);
+struct State(Mutex<Registrations>);
 impl RegistrationState for State {
     fn reserve(
         &self,

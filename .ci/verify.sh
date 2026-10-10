@@ -13,6 +13,7 @@ export GITHUB_PATH="${GITHUB_PATH:-$RUNNER_TEMP/github_path}"
 touch "$GITHUB_PATH"
 python3 .github/check-first-party.py
 cargo update
+cp Cargo.lock "$ARTIFACT_ROOT/Cargo.lock"
 cargo fmt --all -- --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
