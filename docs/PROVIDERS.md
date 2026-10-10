@@ -40,7 +40,9 @@ this adapter neither discovers them nor authorizes those operations. A future
 network adapter must use caller-bound quotes and `cfbk` cost authorization.
 
 Verification needs public trusted issuer keys and a client ID, not a client
-secret. Configure production and sandbox issuers, keys and clients separately.
+secret. The implemented account API is for explicitly configured production trust.
+Provider sandbox login/token acquisition is not implemented; do not configure
+sandbox keys as production trust anchors.
 Test-only signing keys are inert fixtures. Never configure fixture keys as
 production trust anchors. Offline simulation is distinct from a verified account.
 
@@ -55,3 +57,9 @@ Dependencies use compatible ranges; committed CI-tested locks identify the
 actual tested graph. Tests sign inert ID tokens with the real upstream library
 and verify authentication, transformations, privacy, refusal paths and atomic
 caller-state behavior. Live identity-provider flows are not run or qualified.
+
+`simulate` exercises the same framed identity transformation with dummy issuer,
+subject and scope. It accepts no credentials or transport and returns a distinct
+`SimulatedAccount` without an account conversion or registration operation. Its
+public fixed key is exclusively for deterministic simulation, never privacy of
+real identifiers. Rich simulation output is explicitly supplied dummy data.

@@ -27,3 +27,9 @@ This adapter performs local verification only. Discovery, authorization-code
 exchange, UserInfo fetch and application login/recovery policies are not
 implemented. No provider request or charge can occur through this API. See
 [upstream integration notes](PROVIDERS.md) for capabilities, costs and credentials.
+
+The host atomically consumes the fresh nonce/check context and binds it to the
+intended subject/action before using an authenticated account. Signature
+validation alone is repeatable and does not consume a nonce. Registration IDs
+must stay bound to that context on retries; a different ID is a different
+registration subject to the caller's general limit.

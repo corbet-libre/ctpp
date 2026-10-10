@@ -5,7 +5,9 @@
 #![forbid(unsafe_code)]
 
 mod identity;
+mod simulation;
 pub use identity::{Identity, Registration, RegistrationState, Reservation, StateError};
+pub use simulation::{SimulatedAccount, simulate};
 
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use chrono::{DateTime, Utc};

@@ -253,3 +253,88 @@ fn caller_atomic_registration_supports_general_limits_retries_windows_and_concur
     assert!(!StateError.to_string().is_empty());
     assert!(format!("{r:?}").contains("Registration"));
 }
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+struct Extra {
+    custom_extension: serde_json::Value,
+}
+impl openidconnect::AdditionalClaims for Extra {}
+#[test]
+fn unknown_signed_provider_extensions_remain_available_only_when_requested() {
+    use openidconnect::core::{CoreGenderClaim, CoreJweContentEncryptionAlgorithm};
+    type ExtendedToken = openidconnect::IdToken<
+        Extra,
+        CoreGenderClaim,
+        CoreJweContentEncryptionAlgorithm,
+        CoreJwsSigningAlgorithm,
+    >;
+    let mut value = claims();
+    value["custom_extension"] = serde_json::json!({"nested": [1, "opaque-provider-result"]});
+    let claims: openidconnect::IdTokenClaims<Extra, CoreGenderClaim> =
+        serde_json::from_value(value).unwrap();
+    let encoded = ExtendedToken::new(
+        claims,
+        &key(),
+        CoreJwsSigningAlgorithm::RsaSsaPkcs1V15Sha256,
+        None,
+        None,
+    )
+    .unwrap()
+    .to_string();
+    let mut rich = check();
+    rich.include_upstream = true;
+    let result = adapter().verify(&encoded, rich).unwrap();
+    let json: serde_json::Value =
+        serde_json::from_slice(result.upstream().unwrap().json()).unwrap();
+    assert_eq!(
+        json["custom_extension"]["nested"][1],
+        "opaque-provider-result"
+    );
+    assert!(
+        adapter()
+            .verify(&encoded, check())
+            .unwrap()
+            .upstream()
+            .is_none()
+    );
+}
+#[test]
+fn simulation_has_distinct_comparison_and_explicit_dummy_results() {
+    let plain = simulate("dummy-issuer", "dummy-subject", b"scope", None).unwrap();
+    assert!(plain.upstream().is_none());
+    assert_eq!(
+        plain.comparison(),
+        simulate("dummy-issuer", "dummy-subject", b"scope", None)
+            .unwrap()
+            .comparison()
+    );
+    assert_ne!(
+        plain.comparison(),
+        simulate("dummy-issuer", "dummy-subject", b"other", None)
+            .unwrap()
+            .comparison()
+    );
+    assert_ne!(
+        plain.comparison(),
+        Identity::derive(&[0; 32], b"scope", "dummy-issuer", "dummy-subject").as_bytes()
+    );
+    let rich = simulate(
+        "dummy-issuer",
+        "dummy-subject",
+        b"scope",
+        Some(b"dummy input"),
+    )
+    .unwrap();
+    assert_eq!(rich.upstream().unwrap().json(), b"dummy input");
+    assert!(!format!("{rich:?}").contains("dummy input"));
+    for (issuer, subject, scope) in [
+        ("", "subject", b"scope".as_slice()),
+        ("issuer", "", b"scope"),
+        ("issuer", "subject", b""),
+    ] {
+        assert_eq!(
+            simulate(issuer, subject, scope, None).unwrap_err(),
+            Error::Configuration
+        );
+    }
+}
