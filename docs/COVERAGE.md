@@ -36,3 +36,10 @@ The source gate requires a nonempty report, an exact file inventory matching the
 companion JSON, matching raw summary metadata, complete emitted branch counts
 and no duplicate, unknown or zero counters. It has no production exclusions.
 Actual browser/device execution remains separate from native coverage.
+
+
+A source-restoring mutation control freezes registration completion time and
+requires the named blocking-callback regression to fail by assertion. Compile
+failures, empty selections and unrelated failures do not count. Host atomic
+expiry checks remain enabled. Exact original bytes are restored in `finally`
+before normal coverage; no exclusion or threshold is relaxed.

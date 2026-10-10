@@ -33,3 +33,10 @@ intended subject/action before using an authenticated account. Signature
 validation alone is repeatable and does not consume a nonce. Registration IDs
 must stay bound to that context on retries; a different ID is a different
 registration subject to the caller's general limit.
+
+
+The synchronous `reserve` callback can block or queue, so it receives the proof's
+exclusive expiry and must check its fresh trusted clock inside the atomic commit.
+`reserve` also accepts an injected live clock and refuses expiry or rollback after
+the callback returns. A valid commit remains reserved if its response becomes too
+late; refusing a fresh success receipt does not undo or repeat that commit.

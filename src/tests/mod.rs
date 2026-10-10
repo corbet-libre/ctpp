@@ -194,7 +194,9 @@ impl RegistrationState for State {
         &self,
         identity: &Identity,
         registration: Registration<'_>,
+        valid_until: i64,
     ) -> Result<Reservation, StateError> {
+        assert!(valid_until > 200);
         let mut state = self.0.lock().unwrap();
         let entries = state
             .entry((identity.clone(), registration.window.to_vec()))
@@ -219,14 +221,17 @@ fn caller_atomic_registration_supports_general_limits_retries_windows_and_concur
         window: b"window",
         limit: NonZeroU32::new(2).unwrap(),
     };
-    assert_eq!(account.reserve(&state, r, 200), Ok(Reservation::Reserved));
     assert_eq!(
-        account.reserve(&state, r, 200),
+        account.reserve(&state, r, &|| 200),
+        Ok(Reservation::Reserved)
+    );
+    assert_eq!(
+        account.reserve(&state, r, &|| 200),
         Ok(Reservation::AlreadyReserved)
     );
     std::thread::scope(|s| {
-        let a = s.spawn(|| account.reserve(&state, Registration { id: b"two", ..r }, 200));
-        let b = s.spawn(|| account.reserve(&state, Registration { id: b"three", ..r }, 200));
+        let a = s.spawn(|| account.reserve(&state, Registration { id: b"two", ..r }, &|| 200));
+        let b = s.spawn(|| account.reserve(&state, Registration { id: b"three", ..r }, &|| 200));
         let results = [a.join().unwrap().unwrap(), b.join().unwrap().unwrap()];
         assert!(results.contains(&Reservation::Reserved));
         assert!(results.contains(&Reservation::LimitReached));
@@ -238,18 +243,23 @@ fn caller_atomic_registration_supports_general_limits_retries_windows_and_concur
                 window: b"new-window",
                 ..r
             },
-            200
+            &|| 200
         ),
         Ok(Reservation::Reserved)
     );
-    assert_eq!(account.reserve(&state, r, 250), Err(StateError));
+    assert_eq!(account.reserve(&state, r, &|| 250), Err(StateError));
     struct Unavailable;
     impl RegistrationState for Unavailable {
-        fn reserve(&self, _: &Identity, _: Registration<'_>) -> Result<Reservation, StateError> {
+        fn reserve(
+            &self,
+            _: &Identity,
+            _: Registration<'_>,
+            _: i64,
+        ) -> Result<Reservation, StateError> {
             Err(StateError)
         }
     }
-    assert_eq!(account.reserve(&Unavailable, r, 200), Err(StateError));
+    assert_eq!(account.reserve(&Unavailable, r, &|| 200), Err(StateError));
     assert!(!StateError.to_string().is_empty());
     assert!(format!("{r:?}").contains("Registration"));
 }
@@ -338,3 +348,5 @@ fn simulation_has_distinct_comparison_and_explicit_dummy_results() {
         );
     }
 }
+
+mod clock;
