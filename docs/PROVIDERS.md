@@ -63,3 +63,34 @@ subject and scope. It accepts no credentials or transport and returns a distinct
 `SimulatedAccount` without an account conversion or registration operation. Its
 public fixed key is exclusively for deterministic simulation, never privacy of
 real identifiers. Rich simulation output is explicitly supplied dummy data.
+
+## Provider and protocol arsenal
+
+Primary documentation reviewed 2026-10-10. **Implemented** means the local
+fixture-tested path described here, not live-provider qualification.
+**Extension-compatible** means the existing trusted interface can carry the
+integration; provider-specific authentication/correlation still needs work.
+**Candidate** means researched only. **Unsupported** means the stated guarantee
+must not be inferred. These are integration options, not activated services.
+
+Every future network route needs an explicit injected credential, account/mode
+binding, bounded cost quote with provenance and expiry, atomic host reservations,
+fresh dispatch deadlines, rich private reports and negative fixtures. Unknown
+prices block dispatch. Cost bases below identify what a host must obtain; they
+are not current numeric quotations or permission to contact the provider.
+
+| Ecosystem and source | Status / reuse path | Credentials and cost basis | Semantic limit |
+|---|---|---|---|
+| [Google OIDC](https://developers.google.com/identity/openid-connect/openid-connect) | Extension-compatible with the implemented offline ID-token verifier when algorithms/claims fit; no login flow implemented. | Host-supplied issuer JWKS/client ID/nonce. Local verification has no remote fee; separately assess any issuer/API service tariff. | Use issuer + subject, not mutable email. Host owns code exchange, key refresh and relying-party registration. |
+| [Microsoft Entra OIDC](https://learn.microsoft.com/en-us/entra/identity-platform/v2-protocols-oidc) | Extension-compatible offline verification candidate with explicit tenant/issuer policy. | Trusted tenant metadata/JWKS and application client ID; tenant subscription/remote operations priced separately. | A generic multi-tenant endpoint must not weaken issuer validation. Tenant/account identifiers have different scopes; do not merge them into person identity. |
+| [Amazon Cognito](https://docs.aws.amazon.com/cognito/latest/developerguide/amazon-cognito-user-pools-using-tokens-verifying-a-jwt.html) | Extension-compatible ID-token candidate for explicit user-pool trust. | Pool issuer/JWKS and app-client ID; user-pool plan and any messaging/API tariffs remain external. | ID and access tokens differ. Verify the intended token type/flow; an access token is not a substitute for an account ID-token assertion. |
+| [Keycloak](https://www.keycloak.org/securing-apps/oidc-layers) | Extension-compatible OIDC realm candidate using existing upstream verification. | Trusted realm issuer/JWKS and client ID; hosting/operations costs, plus any enabled upstream identity service costs. | Separate realms represent separate identity domains. Brokered identities are not automatically the same as upstream accounts. |
+| [Auth0 OIDC](https://auth0.com/docs/authenticate/protocols/openid-connect-protocol) | Extension-compatible OIDC tenant candidate; no management API or account linking implemented. | Tenant issuer/JWKS and audience/client ID; host-verified subscription/operation quote for remote services. | Account linking and connection policy remain explicit host/provider decisions. Email and social-profile display names are not canonical account keys. |
+
+These are documented protocol fits, not provider-specific end-to-end test claims.
+Only the algorithm set supported by the current maintained verifier is eligible.
+No client secret is needed for local ID-token verification; code exchange or
+management APIs require their own scoped injected credentials and costed adapter.
+OAuth access-token/profile APIs without a supported authenticated ID-token flow,
+SAML, and unsigned profile JSON are candidates for different explicit adapters,
+not inputs that this OIDC verifier silently accepts.
