@@ -91,6 +91,11 @@ fn issuer_audience_nonce_signature_expiry_and_empty_identity_are_refused() {
             Error::Refused
         );
     }
+    for invalid in ["invalid", "header.%.signature"] {
+        let mut rich = check();
+        rich.include_upstream = true;
+        assert_eq!(adapter.verify(invalid, rich).unwrap_err(), Error::Refused);
+    }
 }
 
 #[test]

@@ -156,6 +156,16 @@ impl Oidc {
             return Err(Error::Configuration);
         }
         let now = DateTime::<Utc>::from_timestamp(check.now, 0).ok_or(Error::Configuration)?;
+        let rich_payload = if check.include_upstream {
+            let payload = encoded.split('.').nth(1).ok_or(Error::Refused)?;
+            Some(Zeroizing::new(
+                URL_SAFE_NO_PAD
+                    .decode(payload)
+                    .map_err(|_| Error::Refused)?,
+            ))
+        } else {
+            None
+        };
         let token: CoreIdToken = encoded.parse().map_err(|_| Error::Refused)?;
         let verifier = CoreIdTokenVerifier::new_public_client(
             self.client.clone(),
@@ -185,17 +195,8 @@ impl Oidc {
             self.issuer.as_str(),
             claims.subject().as_str(),
         );
-        let upstream = if check.include_upstream {
-            // Decode only after the maintained verifier authenticated this exact token.
-            let payload = encoded.split('.').nth(1).ok_or(Error::Refused)?;
-            Some(Upstream(Zeroizing::new(
-                URL_SAFE_NO_PAD
-                    .decode(payload)
-                    .map_err(|_| Error::Refused)?,
-            )))
-        } else {
-            None
-        };
+        // Expose complete claims only after the maintained verifier authenticated this exact token.
+        let upstream = rich_payload.map(Upstream);
         Ok(Account {
             identity,
             binding: check.binding,
