@@ -18,6 +18,6 @@ Write all code comments and documentation in English.
 ## Quality boundary
 
 - Owned code forbids unsafe Rust. Use current compatible upstream versions.
-- Workstations edit and format; Crow builds, tests and checks source coverage.
+- Local checkouts edit and format; Crow builds, tests and checks source coverage.
   Commit candidates before remote validation; no registry publication or deployment.
 - No provider calls or spending during development, including sandbox calls.
